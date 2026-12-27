@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><title>Singh Classes | Admin Workspace</title>
+<link rel="manifest" href="manifest.webmanifest"><meta http-equiv="Cache-Control" content="no-store">
+<style>
+:root{--navy:#102a43;--blue:#176b87;--gold:#f4b942;--bg:#f3f6f9;--ink:#172b4d;--muted:#62748a;--line:#dce4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Arial}
+header{background:linear-gradient(120deg,#102a43,#176b87);color:#fff;padding:22px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border-radius:13px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:19px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#d5e7f2;font-size:12px}
+main{max-width:1180px;margin:22px auto;padding:0 16px}.notice{background:#fff8e6;border:1px solid #f0d38b;padding:12px 14px;border-radius:12px;margin-bottom:18px;color:#684d0d;font-size:13px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.nav button,.btn{border:0;border-radius:9px;padding:10px 14px;background:#e2eaf1;color:var(--navy);font-weight:650;cursor:pointer}.nav button.active,.btn.primary{background:var(--navy);color:#fff}.btn.gold{background:var(--gold);color:#172b4d}.btn.danger{background:#fae1df;color:#8a211b}.btn.small{padding:6px 9px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #102a4309}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:5px}.panel{margin-top:14px}.panel h2{margin:0 0 12px;font-size:17px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}label{font-size:12px;color:var(--muted);display:block}input,select,textarea{width:100%;margin-top:4px;padding:10px;border:1px solid #cbd6e0;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:70px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650} .tablewrap{overflow:auto}.empty{color:var(--muted);padding:15px 0}.hidden{display:none!important}.pill{background:#e7f3f7;color:#15566d;padding:3px 8px;border-radius:20px;font-size:11px}
+footer{max-width:1180px;margin:26px auto;padding:0 16px 28px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}form{grid-template-columns:1fr 1fr}header{padding:18px}.stat strong{font-size:22px}}
+@media(max-width:440px){form{grid-template-columns:1fr}.grid{gap:8px}.stat,.panel{padding:12px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="mark">SC</div><div><h1>SINGH CLASSES</h1><p>Padhai Matlab Aryan Bhaiya · Admin Workspace</p></div></div><span class="pill">CLOUD ADMIN BETA</span></header>
+<div id="loginGate" style="position:fixed;inset:0;z-index:100;background:#f3f6f9;display:grid;place-items:center;padding:18px"><div class="panel" style="width:min(420px,100%);margin:0"><h2>Singh Classes · Admin Login</h2><p>Only authorised admin accounts can access this workspace.</p><form id="loginForm" style="display:block"><label>Email<input type="email" id="loginEmail" autocomplete="username" required></label><label>Password<input type="password" id="loginPassword" autocomplete="current-password" required></label><button class="btn primary" style="margin-top:12px;width:100%">Sign in</button></form><p id="loginMessage" role="alert" style="color:#9a231c"></p></div></div><div id="cloudToolbar" style="display:none;padding:8px 18px;background:#e2eaf1;text-align:right"><span id="cloudUser"></span> <button class="btn small" id="refreshBtn">Refresh</button> <button class="btn small danger" id="logoutBtn">Log out</button></div><main>
+<div class="notice"><b>Important:</b> Cloud admin beta. Only Students, Attendance and Fees are connected. Do not add real student data until access-control testing is completed.</div>
+<nav class="nav" id="nav">
+<button class="active" data-tab="overview">Overview</button><button data-tab="students">Students</button><button data-tab="attendance">Attendance</button><button data-tab="fees">Fees</button>
+</nav>
+<section id="overview">
+<div class="grid">
+<div class="stat"><small>Total students</small><strong id="sCount">0</strong></div><div class="stat"><small>Present today</small><strong id="pCount">0</strong></div><div class="stat"><small>Fee records</small><strong id="fCount">0</strong></div>
+</div>
+<div class="panel"><h2>Quick start</h2><p>Add students, mark attendance and record fee payments in Supabase. Learning, Notices and Backup are not connected in this beta.</p><div class="row"><button class="btn primary" onclick="showTab('students')">＋ Add student</button><button class="btn" onclick="showTab('attendance')">Mark attendance</button></div></div>
+<div class="panel"><h2>Recent activity</h2><div id="activity" class="empty">No activity yet.</div></div>
+</section>
+<section id="students" class="hidden">
+<div class="panel"><h2>Add student</h2><form id="studentForm"><div><label>Student name</label><input name="name" required></div><div><label>Class</label><select name="class"><option>Nursery</option><option>KG</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div><div><label>Batch</label><input name="batch" placeholder="e.g. Class 8 Evening"></div><div style="align-self:end"><button class="btn primary">Save student</button></div></form></div>
+<div class="panel"><div class="row"><h2>Student list</h2><span id="studentTotal" class="pill">0 records</span></div><div class="tablewrap"><table><thead><tr><th>Name</th><th>Class</th><th>Batch</th><th></th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
+</section>
+<section id="attendance" class="hidden"><div class="panel"><h2>Batch attendance</h2><form id="attendanceForm"><div><label>Date</label><input type="date" name="date" required></div><div><label>Student</label><select name="student" id="attendanceStudent" required></select></div><div><label>Status</label><select name="status"><option>Present</option><option>Absent</option></select></div><div style="align-self:end"><button class="btn primary">Save attendance</button></div></form><div class="tablewrap"><table><thead><tr><th>Date</th><th>Student</th><th>Status</th></tr></thead><tbody id="attendanceRows"></tbody></table></div></div></section>
+<section id="fees" class="hidden"><div class="panel"><h2>Record fee payment</h2><form id="feeForm"><div><label>Student</label><select name="student" id="feeStudent" required></select></div><div><label>Amount (₹)</label><input type="number" name="amount" min="0" required></div><div><label>Payment date</label><input type="date" name="date" required></div><div style="align-self:end"><button class="btn primary">Save payment</button></div></form><div class="tablewrap"><table><thead><tr><th>Date</th><th>Student</th><th>Amount</th></tr></thead><tbody id="feeRows"></tbody></table></div></div></section>
+<section id="learning" style="display:none" class="hidden"><div class="panel"><h2>Study material / homework / tests</h2><form id="learningForm"><div><label>Title</label><input name="title" required></div><div><label>Type</label><select name="type"><option>Study Material</option><option>Homework</option><option>Test</option><option>Result</option></select></div><div><label>Class / batch</label><input name="group"></div><div><label>Link (optional)</label><input name="link" type="url" placeholder="https://..."></div><div><label>Due date (optional)</label><input name="date" type="date"></div><div style="align-self:end"><button class="btn primary">Add item</button></div></form><div class="tablewrap"><table><thead><tr><th>Title</th><th>Type</th><th>Class/batch</th><th>Link</th><th>Date</th></tr></thead><tbody id="learningRows"></tbody></table></div></div></section>
+<section id="notices" style="display:none" class="hidden"><div class="panel"><h2>Create notice</h2><form id="noticeForm"><div><label>Notice title</label><input name="title" required></div><div><label>Audience</label><select name="audience"><option>All students</option><option>Parents</option><option>Class-specific</option></select></div><div><label>Date</label><input name="date" type="date" required></div><div style="grid-column:1/-1"><label>Message</label><textarea name="message" required></textarea></div><div><button class="btn primary">Publish locally</button></div></form><div id="noticeRows"></div></div></section>
+<section id="backup" style="display:none" class="hidden"><div class="panel"><h2>Backup and data controls</h2><p>Download a JSON backup regularly. The data is stored only in this browser's local storage; clearing browser data may erase it.</p><div class="row"><button class="btn primary" id="exportBtn">Download backup (.json)</button><label class="btn">Import backup <input id="importFile" type="file" accept=".json,application/json" hidden></label><button class="btn danger" id="clearBtn">Clear all local data</button></div><p id="backupStatus" class="empty"></p></div></section>
+</main><footer>Singh Classes · Cloud admin beta · No parent access yet · Do not enter sensitive personal information.</footer>
+<script>
+const BASE='https://xjicuxzbesxqvkpurjkg.supabase.co';
+const KEY='sb_publishable_YE3toeUlA1lmYA7L8JvVag_JKvm47TX';
+const $=id=>document.getElementById(id);
+let session=null,db={students:[],attendance:[],fees:[]};
+const today=()=>new Date().toLocaleDateString('en-CA');
+function esc(s=''){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showTab(t){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function errorText(e){return e?.message||String(e)}
+async function request(path,{method='GET',body,token=true,headers={}}={}){
+ const h={'apikey':KEY,...headers};if(token){if(!session?.access_token)throw Error('Please sign in');h.Authorization='Bearer '+session.access_token;}
+ if(body!==undefined)h['Content-Type']='application/json';
+ const r=await fetch(BASE+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+ const raw=await r.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+ if(!r.ok)throw Error((data&& (data.message||data.error_description||data.error||data.hint))||('HTTP '+r.status));return data;
+}
+async function roleCheck(){const role=await request('/rest/v1/rpc/current_user_role',{method:'POST',body:{}});if(role!=='admin')throw Error('This account does not have the admin role.');}
+function setLoggedIn(ok){$('loginGate').style.display=ok?'none':'grid';$('cloudToolbar').style.display=ok?'block':'none';$('cloudUser').textContent=ok?session?.user?.email||'Admin':'';}
+function clearSession(){session=null;sessionStorage.removeItem('sc_admin_session');db={students:[],attendance:[],fees:[]};setLoggedIn(false);render();}
+async function refreshSession(){if(!session?.refresh_token)throw Error('No session');const s=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token},token:false});session=s;sessionStorage.setItem('sc_admin_session',JSON.stringify(s));}
+async function load(){
+ try{await roleCheck();}catch(e){if(session?.refresh_token){await refreshSession();await roleCheck()}else throw e}
+ const [students,attendance,fees]=await Promise.all([
+ request('/rest/v1/students?select=id,full_name,class_name,batch_name,created_at&order=created_at.desc'),
+ request('/rest/v1/attendance?select=id,student_id,attendance_date,status,created_at&order=attendance_date.desc'),
+ request('/rest/v1/fee_records?select=id,student_id,amount,payment_date,created_at&order=payment_date.desc')]);
+ db={students:students.map(s=>({...s,name:s.full_name,class:s.class_name,batch:s.batch_name||''})),attendance:attendance.map(a=>({...a,student:a.student_id,date:a.attendance_date})),fees:fees.map(f=>({...f,student:f.student_id,date:f.payment_date}))};render();
+}
+async function action(fn){try{await fn();await load()}catch(e){alert('Not saved: '+errorText(e))}}
+function bind(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const d=Object.fromEntries(new FormData(form));await action(async()=>{await fn(d);form.reset();setDates()})})}
+function options(){const o=db.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · Class ${esc(s.class)}</option>`).join('');$('attendanceStudent').innerHTML=o;$('feeStudent').innerHTML=o;}
+function render(){
+ $('sCount').textContent=db.students.length;$('pCount').textContent=db.attendance.filter(a=>a.date===today()&&a.status==='Present').length;$('fCount').textContent=db.fees.length;
+ $('studentTotal').textContent=db.students.length+' records';
+ $('studentRows').innerHTML=db.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.class)}</td><td>${esc(s.batch)}</td><td><button class="btn small danger" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No students added.</td></tr>';
+ options();
+ $('attendanceRows').innerHTML=db.attendance.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(db.students.find(s=>s.id===a.student)?.name||'Deleted student')}</td><td>${esc(a.status)}</td></tr>`).join('');
+ $('feeRows').innerHTML=db.fees.map(f=>`<tr><td>${esc(f.date)}</td><td>${esc(db.students.find(s=>s.id===f.student)?.name||'Deleted student')}</td><td>₹${Number(f.amount).toLocaleString('en-IN')}</td></tr>`).join('');
+ $('activity').textContent=`${db.students.length} students · ${db.attendance.length} attendance entries · ${db.fees.length} fee entries`;
+}
+$('studentRows').addEventListener('click',e=>{const id=e.target?.dataset?.delete;if(id&&confirm('Delete student and linked attendance/fee records?'))action(()=>request('/rest/v1/students?id=eq.'+encodeURIComponent(id),{method:'DELETE'}))});
+bind('studentForm',d=>request('/rest/v1/students',{method:'POST',body:{full_name:d.name,class_name:d.class,batch_name:d.batch||null},headers:{Prefer:'return=minimal'}}));
+bind('attendanceForm',d=>request('/rest/v1/attendance?on_conflict=student_id,attendance_date',{method:'POST',body:{student_id:d.student,attendance_date:d.date,status:d.status},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}}));
+bind('feeForm',d=>request('/rest/v1/fee_records',{method:'POST',body:{student_id:d.student,amount:Number(d.amount),payment_date:d.date},headers:{Prefer:'return=minimal'}}));
+function setDates(){$('attendanceForm').elements.date.value=today();$('feeForm').elements.date.value=today()}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginMessage').textContent='Signing in...';try{
+ session=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email:$('loginEmail').value.trim(),password:$('loginPassword').value},token:false});
+ await roleCheck();sessionStorage.setItem('sc_admin_session',JSON.stringify(session));$('loginPassword').value='';setLoggedIn(true);await load();$('loginMessage').textContent='';
+ }catch(err){clearSession();$('loginMessage').textContent=errorText(err)}});
+$('logoutBtn').onclick=async()=>{try{if(session)await request('/auth/v1/logout',{method:'POST'})}catch{}clearSession()};
+$('refreshBtn').onclick=()=>action(async()=>{});
+setDates();render();
+try{session=JSON.parse(sessionStorage.getItem('sc_admin_session')||'null')}catch{}
+if(session){(async()=>{try{await load();setLoggedIn(true)}catch{clearSession()}})()}
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));</script></body></html>
