@@ -58,17 +58,17 @@ async function request(path,{method='GET',body,token=true,headers={}}={}){
  const raw=await r.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=raw}
  if(!r.ok)throw Error((data&& (data.message||data.error_description||data.error||data.hint))||('HTTP '+r.status));return data;
 }
-async function roleCheck(){const role=await request('/rest/v1/rpc/current_user_role',{method:'POST',body:{}});if(role!=='admin')throw Error('This account does not have the admin role.');}
+async function roleCheck(){const role=await request('/rest/v1/profiles?select=role&id=eq.'+encodeURIComponent(session.user.id));if(!Array.isArray(role)||role.length!==1||role[0].role!=='admin')throw Error('This account does not have the admin role or its profile is not configured.');}
 function setLoggedIn(ok){$('loginGate').style.display=ok?'none':'grid';$('cloudToolbar').style.display=ok?'block':'none';$('cloudUser').textContent=ok?session?.user?.email||'Admin':'';}
 function clearSession(){session=null;sessionStorage.removeItem('sc_admin_session');db={students:[],attendance:[],fees:[]};setLoggedIn(false);render();}
 async function refreshSession(){if(!session?.refresh_token)throw Error('No session');const s=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token},token:false});session=s;sessionStorage.setItem('sc_admin_session',JSON.stringify(s));}
 async function load(){
  try{await roleCheck();}catch(e){if(session?.refresh_token){await refreshSession();await roleCheck()}else throw e}
  const [students,attendance,fees]=await Promise.all([
- request('/rest/v1/students?select=id,full_name,class_name,batch_name,created_at&order=created_at.desc'),
+ request('/rest/v1/students?select=id,full_name,class_name,batch,created_at&order=created_at.desc'),
  request('/rest/v1/attendance?select=id,student_id,attendance_date,status,created_at&order=attendance_date.desc'),
  request('/rest/v1/fee_records?select=id,student_id,amount,payment_date,created_at&order=payment_date.desc')]);
- db={students:students.map(s=>({...s,name:s.full_name,class:s.class_name,batch:s.batch_name||''})),attendance:attendance.map(a=>({...a,student:a.student_id,date:a.attendance_date})),fees:fees.map(f=>({...f,student:f.student_id,date:f.payment_date}))};render();
+ db={students:students.map(s=>({...s,name:s.full_name,class:s.class_name,batch:s.batch||''})),attendance:attendance.map(a=>({...a,student:a.student_id,date:a.attendance_date})),fees:fees.map(f=>({...f,student:f.student_id,date:f.payment_date}))};render();
 }
 async function action(fn){try{await fn();await load()}catch(e){alert('Not saved: '+errorText(e))}}
 function bind(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const d=Object.fromEntries(new FormData(form));await action(async()=>{await fn(d);form.reset();setDates()})})}
@@ -83,7 +83,7 @@ function render(){
  $('activity').textContent=`${db.students.length} students · ${db.attendance.length} attendance entries · ${db.fees.length} fee entries`;
 }
 $('studentRows').addEventListener('click',e=>{const id=e.target?.dataset?.delete;if(id&&confirm('Delete student and linked attendance/fee records?'))action(()=>request('/rest/v1/students?id=eq.'+encodeURIComponent(id),{method:'DELETE'}))});
-bind('studentForm',d=>request('/rest/v1/students',{method:'POST',body:{full_name:d.name,class_name:d.class,batch_name:d.batch||null},headers:{Prefer:'return=minimal'}}));
+bind('studentForm',d=>request('/rest/v1/students',{method:'POST',body:{full_name:d.name,class_name:d.class,batch:d.batch||null},headers:{Prefer:'return=minimal'}}));
 bind('attendanceForm',d=>request('/rest/v1/attendance?on_conflict=student_id,attendance_date',{method:'POST',body:{student_id:d.student,attendance_date:d.date,status:d.status},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}}));
 bind('feeForm',d=>request('/rest/v1/fee_records',{method:'POST',body:{student_id:d.student,amount:Number(d.amount),payment_date:d.date},headers:{Prefer:'return=minimal'}}));
 function setDates(){$('attendanceForm').elements.date.value=today();$('feeForm').elements.date.value=today()}
